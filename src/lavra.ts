@@ -16,14 +16,18 @@ const unknown = (reason: string): Report => ({
   checks: [{ id: 'resolution', result: 'unknown', reason, evidence: null }],
 });
 
-export function lavraClient(baseUrl: string, fetchImpl: typeof fetch = fetch): Check {
+/** `token` lets a hosted checker spend on a paid second opinion for this caller. */
+export function lavraClient(baseUrl: string, fetchImpl: typeof fetch = fetch, token?: string): Check {
   return async (agentId, payTo, options = {}) => {
     const url = new URL(`${baseUrl}/check/${encodeURIComponent(agentId)}`);
     url.searchParams.set('fresh', '1'); // money is about to move: never accept a cached answer
     if (payTo) url.searchParams.set('payTo', payTo);
     if (options.secondOpinion) url.searchParams.set('secondOpinion', '1');
     try {
-      const res = await fetchImpl(url, { signal: AbortSignal.timeout(options.secondOpinion ? 180_000 : 60_000) });
+      const res = await fetchImpl(url, {
+        headers: token ? { authorization: `Bearer ${token}` } : undefined,
+        signal: AbortSignal.timeout(options.secondOpinion ? 180_000 : 90_000), // a sleeping free host is slow to wake
+      });
       if (!res.ok) return unknown(`Lavra answered HTTP ${res.status}`);
       const report = (await res.json()) as Report;
       if (report?.network !== 'testnet' || !Array.isArray(report.checks)) return unknown('Lavra answered something unexpected');

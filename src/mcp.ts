@@ -39,7 +39,7 @@ server.registerTool('buy', {
 }, async ({ agentId, requestId, body }) => {
   const seller = loadSellers().find((s) => s.agentId === agentId);
   if (!seller) return reply({ outcome: 'refused', reason: `agent ${agentId} is not an owner-approved seller` });
-  return reply(await pay({ requestId, agentId, url: seller.url, method: seller.method, sponsored: seller.sponsored, sellerMax: sellerMax(seller), body }, liveDeps()));
+  return reply(await pay({ requestId, agentId, url: seller.url, method: seller.method, sponsored: seller.sponsored, sellerMax: sellerMax(seller), secondOpinion: true, body }, liveDeps()));
 });
 
 server.registerTool('decision_log', {

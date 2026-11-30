@@ -19,7 +19,7 @@ export function liveDeps(env = process.env): ReviewDeps {
   return {
     payer,
     sign: signer(payer, need('PAYER_PRIVATE_KEY')),
-    check: lavraClient(lavraUrl(env)),
+    check: lavraClient(lavraUrl(env), fetch, env.LAVRA_TOKEN || undefined),
     chain: liveChain(),
     ledger,
     caps: capsFromEnv(env),

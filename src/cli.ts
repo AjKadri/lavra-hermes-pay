@@ -35,7 +35,7 @@ else if (command === 'review' && values.repo) {
   if (pause > 0) deps.beforeSettle = () => { console.error(`signed, not sent. Waiting ${pause}s before the re-check...`); return new Promise((r) => setTimeout(r, pause * 1000)); };
   const result = await pay({
     requestId: values.id, agentId, url: seller.url + (values.query ?? ''), method: seller.method, sponsored: seller.sponsored,
-    sellerMax: sellerMax(seller), body: values.body ? JSON.parse(values.body) : undefined,
+    sellerMax: sellerMax(seller), secondOpinion: true, body: values.body ? JSON.parse(values.body) : undefined,
   }, deps);
   print(result);
   process.exitCode = ['delivered', 'replayed'].includes(result.outcome) ? 0 : 1;

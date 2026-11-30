@@ -2,6 +2,7 @@
   "name": "lavra-hermes-pay",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "How an AI agent pays over x402 on Concordium testnet: check the seller with Lavra, pay under hard limits, keep the receipt.",
   "type": "module",
   "engines": { "node": ">=24" },
