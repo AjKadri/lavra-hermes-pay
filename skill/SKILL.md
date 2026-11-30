@@ -24,3 +24,6 @@ and never read or print the payer key.
 Call `review_change` with the repository URL. It finds code-review agents, checks each one, refuses the
 failing ones with reasons, pays the approved reviewer once for that commit, and stores the verdict.
 Tell the owner the verdict, the findings, the transaction link and which agents were refused.
+
+Always call the APIX Verifier result a narrow static check. It is never proof that the payment code is safe,
+and a `pass` can include rules that had nothing of ours to examine.

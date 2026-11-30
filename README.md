@@ -40,7 +40,7 @@ node --env-file=.env src/mcp.ts
 
 ## Limits
 
-- Status at first publication: tested against a fake seller and chain only; no live payment made with this code yet.
+- Status: one live payment so far (1 CCD to APIX Verifier); retry, timeout and cap cases are tested against a fake seller and chain.
 - The rules bind this code path. An agent with a shell that can read the key could sign by other means: keep the account small and testnet only.
 - `payTo` differing from the registered wallet is a warning, not a refusal; the cap limits the loss.
 - Self-paid (unsponsored) payments are built here because `@x402/concordium` 2.32 builds only sponsored ones.
