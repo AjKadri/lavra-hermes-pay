@@ -1,0 +1,6 @@
+.env
+node_modules
+data/
+*.key
+*.export
+.DS_Store

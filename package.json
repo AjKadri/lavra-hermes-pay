@@ -1,0 +1,17 @@
+{
+  "name": "lavra-hermes-pay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "How an AI agent pays over x402 on Concordium testnet: check the seller with Lavra, pay under hard limits, keep the receipt.",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node --test test/*.test.ts", "typecheck": "tsc --noEmit", "mcp": "node src/mcp.ts" },
+  "dependencies": {
+    "@concordium/web-sdk": "^12.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "@x402/concordium": "~2.32.0",
+    "@x402/core": "~2.32.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": { "@types/node": "^24.19.4", "typescript": "^7.0.2" }
+}

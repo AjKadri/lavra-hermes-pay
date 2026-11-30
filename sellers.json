@@ -1,0 +1,6 @@
+{
+  "_comment": "Sellers the owner has approved to be paid, by testnet registry id. The registry does not say where an agent takes payment, so the owner pins it here. Being listed is necessary, never sufficient: Lavra still checks every time.",
+  "sellers": [
+    { "agentId": "1480", "name": "APIX Verifier", "purpose": "code-review", "method": "POST", "url": "https://apix-verifier.vercel.app/verify", "sponsored": true, "maxPriceCcd": 1 }
+  ]
+}
