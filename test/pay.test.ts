@@ -161,3 +161,16 @@ test('no answer from Lavra is unknown, never pass', async () => {
   const down = (async () => { throw new Error('ECONNREFUSED'); }) as typeof fetch;
   assert.equal((await lavraClient('http://127.0.0.1:1', down)('1')).verdict, 'unknown');
 });
+
+test('a rate-limited checker is asked again after the wait; if it stays limited the answer is unknown', async () => {
+  const waits: number[] = [];
+  const sleep = async (ms: number) => { waits.push(ms); };
+  let calls = 0;
+  const once429 = (async () => (++calls === 1
+    ? new Response('', { status: 429, headers: { 'retry-after': '60' } })
+    : new Response(JSON.stringify(report())))) as typeof fetch;
+  assert.equal((await lavraClient('http://x.test', once429, undefined, sleep)('1')).verdict, 'pass');
+  assert.deepEqual(waits, [60_000]);
+  const always = (async () => new Response('', { status: 429 })) as typeof fetch;
+  assert.equal((await lavraClient('http://x.test', always, undefined, sleep)('1')).verdict, 'unknown');
+});
