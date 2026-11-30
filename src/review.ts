@@ -52,7 +52,7 @@ export async function reviewChange(repo: string, commit: string, deps: ReviewDep
     if (ok && seller) payable.push(seller);
   }
 
-  // Approved sellers are paid even if discovery missed them: the registry cannot be searched by capability.
+  // Only a reviewer that was discovered, passed the check and is owner-approved gets paid.
   const seller = payable[0];
   if (!seller) return review;
   review.purchase = await pay({
