@@ -1,5 +1,6 @@
 /** Concordium TESTNET only. There is deliberately no network switch. */
 import { homedir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const NETWORK = 'testnet';
@@ -26,3 +27,10 @@ export const capsFromEnv = (env = process.env): Caps => ({
 });
 export const dataDir = (env = process.env) => env.PAY_DATA_DIR || join(homedir(), '.lavra-hermes-pay');
 export const lavraUrl = (env = process.env) => (env.LAVRA_URL || 'http://127.0.0.1:8787').replace(/\/$/, '');
+
+/** The checker token, read from a file (LAVRA_TOKEN_FILE) so it never sits in the agent's environment. */
+export function lavraToken(env = process.env): string | undefined {
+  if (!env.LAVRA_TOKEN_FILE) return undefined;
+  try { return readFileSync(env.LAVRA_TOKEN_FILE, 'utf8').trim() || undefined; }
+  catch (e) { console.error(`LAVRA_TOKEN_FILE unreadable, continuing without paid second opinions: ${(e as Error).message}`); return undefined; }
+}

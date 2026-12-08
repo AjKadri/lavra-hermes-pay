@@ -1,6 +1,6 @@
 /** Wires the live pieces from the environment. The private key is read here and nowhere else. */
 import { liveChain } from './chain.ts';
-import { capsFromEnv, dataDir, lavraUrl } from './config.ts';
+import { capsFromEnv, dataDir, lavraToken, lavraUrl } from './config.ts';
 import { findReviewers } from './discover.ts';
 import { lavraClient } from './lavra.ts';
 import { openLedger } from './ledger.ts';
@@ -19,7 +19,7 @@ export function liveDeps(env = process.env): ReviewDeps {
   return {
     payer,
     sign: signer(payer, need('PAYER_PRIVATE_KEY')),
-    check: lavraClient(lavraUrl(env), fetch, env.LAVRA_TOKEN || undefined),
+    check: lavraClient(lavraUrl(env), fetch, lavraToken(env)),
     chain: liveChain(),
     ledger,
     caps: capsFromEnv(env),
