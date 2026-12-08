@@ -19,6 +19,8 @@ export interface Purchase {
   body?: object;
   sponsored?: boolean;
   sellerMax?: bigint;
+  /** Payout addresses the owner approved for this seller although they are not its registered wallet. */
+  payouts?: string[];
   secondOpinion?: boolean;
 }
 
@@ -91,7 +93,7 @@ async function run(p: Purchase, deps: PayDeps): Promise<Result> {
 
   const first = await deps.check(p.agentId, terms.payTo, { secondOpinion: p.secondOpinion });
   ledger.log('check', { ...base, stage: 'before-signing', verdict: first.verdict, concerns: concerns(first), payTo: terms.payTo, checkedAt: first.checkedAt });
-  const decision = decide(first, terms.amount, ledger.spentToday(), deps.caps, p.sellerMax);
+  const decision = decide(first, terms.amount, ledger.spentToday(), deps.caps, p.sellerMax, terms.payTo, p.payouts);
   ledger.log('decision', { ...base, allow: decision.allow, reason: decision.reason, amountCcd });
   if (!decision.allow) {
     if (decision.alert) ledger.alert(decision.reason, base);
@@ -120,7 +122,7 @@ async function run(p: Purchase, deps: PayDeps): Promise<Result> {
   if (again.amount !== terms.amount) return abort(`price changed between check and payment (${amountCcd} -> ${microToCcd(again.amount)} CCD)`);
   const second = await deps.check(p.agentId, again.payTo, { secondOpinion: p.secondOpinion });
   ledger.log('check', { ...base, stage: 'before-settling', verdict: second.verdict, concerns: concerns(second), checkedAt: second.checkedAt });
-  const stillAllowed = decide(second, terms.amount, ledger.spentToday(), deps.caps, p.sellerMax);
+  const stillAllowed = decide(second, terms.amount, ledger.spentToday(), deps.caps, p.sellerMax, again.payTo, p.payouts);
   if (!stillAllowed.allow) return abort(`re-check refused: ${stillAllowed.reason}`, second);
   const changed = changedSince(first, second);
   if (changed) return abort(`re-check refused: ${changed}`, second);

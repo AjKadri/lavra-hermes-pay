@@ -57,7 +57,7 @@ export async function reviewChange(repo: string, commit: string, deps: ReviewDep
   if (!seller) return review;
   review.purchase = await pay({
     requestId: `review-${commit}`, agentId: seller.agentId, url: seller.url, method: seller.method,
-    body: { repo, ref: commit }, sponsored: seller.sponsored, sellerMax: sellerMax(seller), secondOpinion: true,
+    body: { repo, ref: commit }, sponsored: seller.sponsored, sellerMax: sellerMax(seller), payouts: seller.payouts, secondOpinion: true,
   }, deps);
 
   if (review.purchase.outcome === 'delivered' || review.purchase.outcome === 'replayed') {

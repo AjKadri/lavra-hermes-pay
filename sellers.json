@@ -1,6 +1,10 @@
 {
-  "_comment": "Sellers the owner has approved to be paid, by testnet registry id. The registry does not say where an agent takes payment, so the owner pins it here. Being listed is necessary, never sufficient: Lavra still checks every time.",
+  "_comment": "Sellers the owner has approved to be paid, by testnet registry id. The registry does not say where an agent takes payment, so the owner pins it here. Being listed is necessary, never sufficient: Lavra still checks every time. payouts: addresses the owner approved although they are not the agent's registered wallet; any other mismatch is refused.",
   "sellers": [
-    { "agentId": "1480", "name": "APIX Verifier", "purpose": "code-review", "method": "POST", "url": "https://apix-verifier.vercel.app/verify", "sponsored": true, "maxPriceCcd": 1 }
+    {
+      "agentId": "1480", "name": "APIX Verifier", "purpose": "code-review", "method": "POST", "url": "https://apix-verifier.vercel.app/verify", "sponsored": true, "maxPriceCcd": 1,
+      "payouts": ["34hyqL9dYjS1rnLfacRKVFPTZouPACo2waETtVqiVjFuRDpFJc"],
+      "_payouts": "APIX's attester account; it signs APIX's on-chain attestations and receives its payments (checked 29 Nov and 8 Dec). Its fee sponsor 2ymkk... is the registered wallet."
+    }
   ]
 }

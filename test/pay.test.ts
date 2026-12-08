@@ -13,9 +13,9 @@ import { pay, type PayDeps, type Purchase } from '../src/pay.ts';
 const PAYER = '3'.repeat(50), SELLER = '4'.repeat(50), OTHER = '5'.repeat(50);
 const HASH = 'cd'.repeat(32);
 
-const report = (verdict: Verdict = 'pass', card = 'aa'): Report => ({
+const report = (verdict: Verdict = 'pass', card = 'aa', checks?: Report['checks']): Report => ({
   verdict, network: 'testnet', checkedAt: new Date().toISOString(),
-  checks: verdict === 'pass' ? [] : [{ id: 'active', result: verdict === 'fail' ? 'fail' : 'warning', reason: `mock ${verdict}`, evidence: null }],
+  checks: checks ?? (verdict === 'pass' ? [] : [{ id: 'active', result: verdict === 'fail' ? 'fail' : 'warning', reason: `mock ${verdict}`, evidence: null }]),
   agent: { tokenId: '9', owner: SELLER, wallet: SELLER, cardSha256: card },
 });
 
@@ -173,4 +173,27 @@ test('a rate-limited checker is asked again after the wait; if it stays limited 
   assert.deepEqual(waits, [60_000]);
   const always = (async () => new Response('', { status: 429 })) as typeof fetch;
   assert.equal((await lavraClient('http://x.test', always, undefined, sleep)('1')).verdict, 'unknown');
+});
+
+const redirected = () => report('pass-with-warnings', 'aa', [{ id: 'payment_destination', result: 'warning', reason: `possible payment redirection: payTo ${SELLER} is not the agent's registered wallet ${OTHER}`, evidence: null }]);
+
+test('payTo is not the registered wallet and not pinned -> refused as possible redirection, alerted, nothing signed', async () => {
+  const w = world({ reports: [redirected()] });
+  const r = await pay(buy, w.deps);
+  assert.equal(r.outcome, 'refused');
+  assert.match(r.reason, /possible payment redirection.*not an owner-approved payout address/);
+  assert.equal(w.counts.signed, 0);
+  assert.equal(w.alerts().length, 1);
+});
+
+test('payTo is not the registered wallet but is the pinned payout address -> paid, logged as approved by owner', async () => {
+  const w = world({ reports: [redirected()] });
+  const r = await pay({ ...buy, payouts: [SELLER] }, w.deps);
+  assert.equal(r.outcome, 'delivered');
+  assert.match(w.log().find((e) => e.event === 'decision').reason, /known payout address, approved by owner/);
+});
+
+test('a pinned address does not excuse a different payTo', async () => {
+  const w = world({ reports: [redirected()] });
+  assert.equal((await pay({ ...buy, payouts: [OTHER] }, w.deps)).outcome, 'refused');
 });
